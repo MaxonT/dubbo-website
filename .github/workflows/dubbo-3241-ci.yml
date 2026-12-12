@@ -1,0 +1,27 @@
+name: Dubbo documentation build
+on:
+  push:
+    branches: ["tmp/ci-*"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '16'
+      - run: npm install -D --save autoprefixer postcss-cli
+      - uses: peaceiris/actions-hugo@v2
+        with:
+          hugo-version: '0.152.2'
+          extended: true
+      - name: Build default site
+        env:
+          HUGO_ENV: production
+        run: hugo mod clean && hugo --minify
+      - name: Build Chinese site
+        env:
+          HUGO_ENV: production
+        run: hugo mod clean && hugo --minify --config cn_config.toml
