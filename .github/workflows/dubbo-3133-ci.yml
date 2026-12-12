@@ -1,0 +1,30 @@
+name: Documentation build
+on:
+  push:
+    branches: ["tmp/ci-*"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '16'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - run: npm install -D --save autoprefixer postcss-cli
+      - uses: peaceiris/actions-hugo@v2
+        with:
+          hugo-version: '0.152.2'
+          extended: true
+      - name: Build main site
+        run: hugo mod clean && hugo --minify
+        env:
+          HUGO_ENV: production
+      - name: Build Chinese site
+        run: hugo --minify --config cn_config.toml
+        env:
+          HUGO_ENV: production
